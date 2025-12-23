@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Polyclone | 予測市場クローン</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-mark">P</div>
+        <div class="brand-text">
+          <span class="brand-name">Polyclone</span>
+          <span class="brand-tag">予測市場・ポイント制</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="balance">
+          <span class="label">残ポイント</span>
+          <div class="value" id="userBalance">--</div>
+        </div>
+        <button class="btn ghost" id="toggleTheme">
+          <span class="icon">☾</span>
+          <span>テーマ</span>
+        </button>
+        <button class="btn solid">サインアップ</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <p class="pill">POLYMARKET / KALSHI INSPIRED</p>
+          <h1>未来を予測し、コミュニティと競い合う。</h1>
+          <p class="lede">
+            注目のトピックに架空ポイントで投票。確率が動くダイナミックなマーケットを、
+            直感的なUIと滑らかな操作感で楽しめます。
+          </p>
+          <div class="hero-actions">
+            <button class="btn solid">マーケットを始める</button>
+            <button class="btn ghost">しくみを学ぶ</button>
+          </div>
+          <div class="hero-metrics">
+            <div>
+              <p class="label">ライブマーケット</p>
+              <p class="metric" id="metricMarkets">--</p>
+            </div>
+            <div>
+              <p class="label">24h 取引</p>
+              <p class="metric" id="metricVolume">--</p>
+            </div>
+            <div>
+              <p class="label">勝ち越し率</p>
+              <p class="metric" id="metricWinRate">--</p>
+            </div>
+          </div>
+        </div>
+        <div class="hero-card">
+          <p class="label">アクティブポジション</p>
+          <div class="position-grid" id="positionPreview"></div>
+          <div class="divider"></div>
+          <p class="label">ポートフォリオ推移</p>
+          <div class="sparkline" id="portfolioSpark"></div>
+        </div>
+      </section>
+
+      <section class="content">
+        <aside class="filters">
+          <div class="filter-card">
+            <div class="filter-head">
+              <div>
+                <p class="label">フィルター</p>
+                <h3>市場を絞り込む</h3>
+              </div>
+              <button class="btn ghost" id="resetFilters">リセット</button>
+            </div>
+            <label class="field">
+              <span>キーワード</span>
+              <input type="search" id="searchInput" placeholder="例: 選挙、AI、スポーツ" />
+            </label>
+            <div class="field">
+              <span>カテゴリー</span>
+              <div class="chips" id="categoryChips"></div>
+            </div>
+            <div class="field">
+              <span>終了時期</span>
+              <div class="chips" id="timeframeChips"></div>
+            </div>
+            <div class="field slider-field">
+              <span>流動性</span>
+              <input type="range" id="liquidityRange" min="0" max="100" value="20" />
+              <div class="range-values">
+                <span>0</span>
+                <span id="liquidityValue">20</span>
+                <span>100</span>
+              </div>
+            </div>
+            <div class="legend">
+              <div><span class="dot blue"></span> YES オッズ</div>
+              <div><span class="dot pink"></span> NO オッズ</div>
+            </div>
+          </div>
+
+          <div class="portfolio">
+            <div class="header">
+              <p class="label">ポートフォリオ</p>
+              <span class="pill soft" id="portfolioHealth">Balanced</span>
+            </div>
+            <div class="portfolio-stats" id="portfolioStats"></div>
+            <div class="history" id="tradeHistory"></div>
+          </div>
+        </aside>
+
+        <section class="market-area">
+          <div class="market-head">
+            <div>
+              <p class="label">注目マーケット</p>
+              <h2>ライブで動く確率</h2>
+            </div>
+            <div class="sort">
+              <label>ソート</label>
+              <select id="sortSelect">
+                <option value="hot">人気順</option>
+                <option value="probability">確率が高い</option>
+                <option value="ending">終了が近い</option>
+              </select>
+            </div>
+          </div>
+          <div class="market-grid" id="marketGrid"></div>
+        </section>
+
+        <section class="market-detail" id="marketDetail">
+          <div class="detail-head">
+            <div>
+              <p class="pill">マーケット詳細</p>
+              <h3 id="detailTitle">タイトル</h3>
+              <p class="sub" id="detailDescription"></p>
+            </div>
+            <div class="detail-meta" id="detailMeta"></div>
+          </div>
+
+          <div class="detail-body">
+            <div class="chart-card">
+              <div class="chart-head">
+                <div>
+                  <p class="label">価格推移 (YES)</p>
+                  <h3 id="detailProbability">--%</h3>
+                </div>
+                <div class="sparkline" id="detailSpark"></div>
+              </div>
+              <div class="order">
+                <div class="order-toggle">
+                  <button class="btn tab active" data-side="yes">Yes を買う</button>
+                  <button class="btn tab" data-side="no">No を買う</button>
+                </div>
+                <label class="field">
+                  <span>注文ポイント</span>
+                  <div class="amount-input">
+                    <input type="number" id="amountInput" min="1" step="10" value="100" />
+                    <span class="muted">pt</span>
+                  </div>
+                </label>
+                <input type="range" id="amountSlider" min="10" max="2000" step="10" value="100" />
+                <div class="order-metrics" id="orderMetrics"></div>
+                <button class="btn solid full" id="placeOrder">注文を確定</button>
+                <p class="muted">架空ポイントのみ。金銭は一切発生しません。</p>
+              </div>
+            </div>
+
+            <div class="insights">
+              <div class="insight-card">
+                <p class="label">コミュニティのセンチメント</p>
+                <div class="sentiment" id="sentimentBar"></div>
+                <div class="sentiment-meta" id="sentimentMeta"></div>
+              </div>
+              <div class="insight-card">
+                <p class="label">リスクメーター</p>
+                <div class="risk" id="riskMeter"></div>
+                <p class="muted" id="riskNote"></p>
+              </div>
+              <div class="insight-card">
+                <p class="label">最新の取引</p>
+                <div class="mini-history" id="detailHistory"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
